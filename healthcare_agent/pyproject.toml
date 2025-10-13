@@ -1,0 +1,9 @@
+[project]
+name = "healthcare-agent"
+version = "0.1.0"
+description = "Healthcare Appointment & Medicine Recommendation Agent"
+authors = [{name = "AI"}]
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100

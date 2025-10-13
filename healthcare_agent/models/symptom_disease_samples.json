@@ -1,0 +1,42 @@
+[
+  {
+    "symptoms": "fever cough body ache",
+    "disease": "Flu"
+  },
+  {
+    "symptoms": "sneezing runny nose itchy eyes",
+    "disease": "Allergy"
+  },
+  {
+    "symptoms": "chest pain shortness of breath",
+    "disease": "Cardiac Issue"
+  },
+  {
+    "symptoms": "sore throat ear pain",
+    "disease": "ENT Infection"
+  },
+  {
+    "symptoms": "headache nausea sensitivity to light",
+    "disease": "Migraine"
+  },
+  {
+    "symptoms": "fever rash joint pain",
+    "disease": "Dengue"
+  },
+  {
+    "symptoms": "fever cough cold fatigue",
+    "disease": "Flu"
+  },
+  {
+    "symptoms": "dry cough wheezing",
+    "disease": "Asthma"
+  },
+  {
+    "symptoms": "stomach pain diarrhea vomiting",
+    "disease": "Food Poisoning"
+  },
+  {
+    "symptoms": "fever chills sweating",
+    "disease": "Malaria"
+  }
+]
