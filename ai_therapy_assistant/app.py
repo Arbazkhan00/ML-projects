@@ -45,7 +45,7 @@ def chat_ui(store: JournalStore):
         store.add_entry(
             content=user_text,
             sentiment_score=sentiment["compound"],
-            emotion_label=sentiment["label"],
+            emotion_label=str(sentiment.get("emotion") or sentiment["label"]),
             crisis_flag=bool(crisis),
         )
 
@@ -80,7 +80,7 @@ def journaling_ui(store: JournalStore):
         store.add_entry(
             content=text,
             sentiment_score=sentiment["compound"],
-            emotion_label=sentiment["label"],
+            emotion_label=str(sentiment.get("emotion") or sentiment["label"]),
             crisis_flag=False,
         )
         st.success("Saved.")
