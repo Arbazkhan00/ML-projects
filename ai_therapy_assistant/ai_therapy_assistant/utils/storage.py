@@ -15,6 +15,35 @@ DB_PATH = os.path.join(DATA_DIR, "journal.sqlite")
 Base = declarative_base()
 
 
+def _maybe_encrypt(text: str) -> str:
+    """Optionally encrypt content with a simple symmetric key (Fernet) if available.
+
+    This is a best-effort local privacy layer. If cryptography is unavailable or key is missing,
+    content is stored in plaintext.
+    """
+    key = os.getenv("JOURNAL_ENC_KEY")
+    if not key:
+        return text
+    try:
+        from cryptography.fernet import Fernet  # type: ignore
+        f = Fernet(key.encode())
+        return f.encrypt(text.encode()).decode()
+    except Exception:
+        return text
+
+
+def _maybe_decrypt(text: str) -> str:
+    key = os.getenv("JOURNAL_ENC_KEY")
+    if not key:
+        return text
+    try:
+        from cryptography.fernet import Fernet  # type: ignore
+        f = Fernet(key.encode())
+        return f.decrypt(text.encode()).decode()
+    except Exception:
+        return text
+
+
 class JournalEntry(Base):
     __tablename__ = "journal_entries"
 
@@ -55,7 +84,7 @@ class JournalStore:
     ) -> int:
         entry = JournalEntry(
             created_at=datetime.utcnow(),
-            content=content.strip(),
+            content=_maybe_encrypt(content.strip()),
             sentiment_score=sentiment_score,
             emotion_label=emotion_label,
             crisis_flag=crisis_flag,
@@ -74,7 +103,7 @@ class JournalStore:
             {
                 "id": r.id,
                 "created_at": r.created_at,
-                "content": r.content,
+                "content": _maybe_decrypt(r.content),
                 "sentiment_score": r.sentiment_score,
                 "emotion_label": r.emotion_label,
                 "crisis_flag": r.crisis_flag,

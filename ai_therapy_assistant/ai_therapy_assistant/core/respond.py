@@ -23,6 +23,60 @@ def _format_prompt(user_text: str, sentiment: Dict, crisis: Optional[str]) -> st
     return f"User tone: {tone}.\nUser message: {user_text}\n{extra}\nRespond empathetically."
 
 
+def _gemini_client():
+    """Initialize Gemini client if API key is present."""
+    try:
+        import google.generativeai as genai  # type: ignore
+    except Exception:
+        return None, None
+    api_key = (
+        os.getenv("GEMINI_API_KEY")
+        or os.getenv("GOOGLE_API_KEY")
+        or os.getenv("GOOGLE_API_TOKEN")
+    )
+    if not api_key:
+        return None, None
+    try:
+        genai.configure(api_key=api_key)
+        model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+        model = genai.GenerativeModel(model_name, system_instruction=DEFAULT_SYSTEM)
+        return genai, model
+    except Exception:
+        return None, None
+
+
+def _gemini_reply(user_text: str, sentiment: Dict, crisis: Optional[str]) -> Optional[str]:
+    genai, model = _gemini_client()
+    if not model:
+        return None
+    try:
+        prompt = _format_prompt(user_text, sentiment, crisis)
+        resp = model.generate_content(
+            prompt,
+            generation_config={
+                "temperature": 0.7,
+                "max_output_tokens": 300,
+            },
+        )
+        text = getattr(resp, "text", None)
+        if text:
+            return text
+        # Fallback to candidates structure if present
+        try:
+            candidates = getattr(resp, "candidates", None) or []
+            for c in candidates:
+                parts = (
+                    getattr(c, "content", None) or {}
+                ).get("parts") if hasattr(c, "content") else None
+                if parts and len(parts) > 0 and hasattr(parts[0], "text"):
+                    return parts[0].text
+        except Exception:
+            pass
+        return None
+    except Exception:
+        return None
+
+
 def _openai_client():
     try:
         from openai import OpenAI
@@ -34,7 +88,7 @@ def _openai_client():
     return OpenAI(api_key=api_key)
 
 
-def _llm_reply(user_text: str, sentiment: Dict, crisis: Optional[str]) -> Optional[str]:
+def _openai_reply(user_text: str, sentiment: Dict, crisis: Optional[str]) -> Optional[str]:
     client = _openai_client()
     if not client:
         return None
@@ -86,7 +140,11 @@ def _rule_based_reply(user_text: str, sentiment: Dict, crisis: Optional[str]) ->
 
 
 def generate_response(user_text: str, sentiment: Dict, crisis: Optional[str]) -> str:
-    reply = _llm_reply(user_text, sentiment, crisis)
+    # Prefer Gemini when available, then OpenAI, then rule-based fallback
+    reply = _gemini_reply(user_text, sentiment, crisis)
+    if reply:
+        return reply
+    reply = _openai_reply(user_text, sentiment, crisis)
     if reply:
         return reply
     return _rule_based_reply(user_text, sentiment, crisis)
