@@ -1,0 +1,9 @@
+streamlit>=1.36.0
+langgraph>=0.2.25
+langchain-core>=0.2.39
+scikit-learn>=1.4.0
+numpy>=1.26.0
+gTTS>=2.5.1
+SpeechRecognition>=3.10.3
+twilio>=9.0.2
+click>=8.1.7

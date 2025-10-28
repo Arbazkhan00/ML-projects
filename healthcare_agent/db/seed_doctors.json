@@ -1,0 +1,6 @@
+[
+  {"name": "Dr. Ali", "specialization": "General Physician", "available_time": "Tomorrow 17:00"},
+  {"name": "Dr. Smith", "specialization": "Pediatrician", "available_time": "Today 16:30"},
+  {"name": "Dr. Chen", "specialization": "ENT", "available_time": "Tomorrow 10:00"},
+  {"name": "Dr. Patel", "specialization": "Cardiologist", "available_time": "Wednesday 14:00"}
+]
